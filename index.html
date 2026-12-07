@@ -12,13 +12,13 @@
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <link rel="stylesheet" href="styles.css" />
-  <title>全球市场一览 v4.1 · GitHub Pages</title>
+  <title>全球市场一览 v4.2 · GitHub Pages</title>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
-      <div><h1>全球市场一览 <span class="version-badge">v4.1 Pages</span></h1><p id="clock">正在校准市场时间…</p></div>
+      <div><h1>全球市场一览 <span class="version-badge">v4.2 Pages</span></h1><p id="clock">正在校准市场时间…</p></div>
     </div>
     <div class="header-actions">
       <button class="icon-btn" id="searchButton" aria-label="搜索">⌕</button>
@@ -31,7 +31,7 @@
   <nav class="tabs" aria-label="主视图">
     <button class="tab active" data-view="overview">市场总览</button>
     <button class="tab" data-view="watchlist">我的关注 <span id="watchCount" class="count"></span></button>
-    <button class="tab live-tab" data-view="overnight"><i></i>美股夜盘</button>
+    <button class="tab live-tab" data-view="overnight"><i></i>美股24×5</button>
   </nav>
 
   <main>
@@ -56,8 +56,8 @@
 
     <div id="statusBanner" class="banner" hidden></div>
     <section id="nightPanel" class="night-panel" hidden>
-      <div><span class="eyebrow">US OVERNIGHT</span><h3 id="nightPanelTitle">正在检查夜盘行情…</h3><p id="nightPanelText">夜盘价会与普通收盘价分开标识。</p></div>
-      <button class="primary" id="nightRefreshButton">↻ 刷新夜盘价</button>
+      <div><span class="eyebrow">US 24×5</span><h3 id="nightPanelTitle">正在检查美股24×5行情…</h3><p id="nightPanelText">自动识别夜盘、盘前、日盘和盘后，并显示当前参考价、昨收和新鲜度。</p></div>
+      <button class="primary" id="nightRefreshButton">↻ 刷新24×5</button>
     </section>
     <section id="marketContent" class="market-content" aria-live="polite"></section>
   </main>
@@ -96,6 +96,6 @@
     </article>
   </template>
 
-  <script src="config.js"></script><script src="seed.js"></script><script src="search.js"></script><script src="sources.js"></script><script src="app.js"></script>
+  <script src="config.js"></script><script src="seed.js"></script><script src="catalog.js"></script><script src="search.js"></script><script src="sources.js"></script><script src="app.js"></script>
 </body>
 </html>

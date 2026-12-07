@@ -20,7 +20,7 @@
 GitHub Pages（静态前端）
   ├─ 本地证券目录：离线匹配现有关注项
   ├─ /search ───────────────┐
-  └─ /overnight ────────────┤ CORS
+  └─ /market24x5 ───────────┤ CORS
                              ▼
                     Cloudflare Worker
                       ├─ Yahoo symbol search
@@ -31,10 +31,11 @@ GitHub Pages（静态前端）
 - Cloudflare Worker 是独立 HTTPS API，不改变 Pages 的静态属性；
 - Token 只存在 Worker Secret，浏览器和 GitHub 仓库均看不到；
 - Worker 限制 `Access-Control-Allow-Origin` 为指定 GitHub Pages Origin；
-- Worker 只在美东夜盘窗口调用夜盘端点；
-- 页面只接受 `session=overnight`、`provider=tiingo-24x5` 的响应；
-- 超过15分钟未更新的报价标成“夜盘陈旧”，不标“夜盘实时”；
-- 未配置网关或网关失败时，页面显示“非夜盘”，绝不以日盘、盘前或盘后代替。
+- Worker 在美股24×5开放时段调用同一 Tiingo 端点；
+- Worker按美东时间返回 `overnight`、`premarket`、`regular` 或 `postmarket`；
+- 页面只接受 `provider=tiingo-24x5` 且具有有效session、价格和时间戳的响应；
+- 超过15分钟未更新的报价标成陈旧，不标为新鲜实时；
+- 未配置网关或网关失败时，普通行情仍可用，但绝不冒充 Tiingo 24×5 参考价。
 
 ## 已执行的自动化验证
 
@@ -59,7 +60,7 @@ curl -i -H 'Origin: https://YOUR-GITHUB-USERNAME.github.io' \
   'https://YOUR-WORKER.workers.dev/search?q=NVDA'
 
 curl -i -H 'Origin: https://YOUR-GITHUB-USERNAME.github.io' \
-  'https://YOUR-WORKER.workers.dev/overnight?symbols=AAPL,NVDA'
+  'https://YOUR-WORKER.workers.dev/market24x5?symbols=AAPL,NVDA'
 ```
 
-最后一个请求应在美东夜盘时段返回 `session.session = "overnight"`，且每条有效报价应有 `provider = "tiingo-24x5"`、时间戳和价格。否则前端不会显示“夜盘实时”。
+最后一个请求应按当前美东时间返回 `overnight`、`premarket`、`regular` 或 `postmarket`，且每条有效报价应有 `provider = "tiingo-24x5"`、时间戳、当前参考价、昨收、涨跌额和涨跌幅。

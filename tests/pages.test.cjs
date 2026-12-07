@@ -1,9 +1,11 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),app=fs.readFileSync(path.join(root,'app.js'),'utf8'),sources=fs.readFileSync(path.join(root,'sources.js'),'utf8'),config=fs.readFileSync(path.join(root,'config.js'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
-const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(x=>x[1]);assert.deepEqual(scripts,['config.js','seed.js','search.js','sources.js','app.js']);
+const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(x=>x[1]);assert.deepEqual(scripts,['config.js','seed.js','catalog.js','search.js','sources.js','app.js']);
 for(const id of ['instrumentLookup','lookupResults','selectedInstrument','selectedName','selectedSymbol','selectedMeta','saveAssetButton','nightPanel','nightRefreshButton'])assert.match(html,new RegExp(`id="${id}"`));
-for(const marker of ['InstrumentSearch.localSearch','InstrumentSearch.remoteSearch','selectCandidate','refreshOvernight','validNight'])assert.ok(app.includes(marker),marker);
-assert.ok(sources.includes("provider==='tiingo-24x5'"));assert.ok(sources.includes("q.session==='overnight'"));assert.ok(!sources.includes('us-overnight-stock-api'));assert.ok(!sources.includes('pyth.dourolabs.app'));
+for(const marker of ['InstrumentSearch.localSearch','InstrumentSearch.remoteSearch','selectCandidate','refreshUS24x5','quote24x5','us24x5Card'])assert.ok(app.includes(marker),marker);
+for(const marker of ["case'overnight'","case'premarket'","case'regular'","case'postmarket'","昨收","收盘/昨收参考","ageSeconds","freshness","changePct","referenceClose"])assert.ok(app.includes(marker)||sources.includes(marker),`24x5 render field/branch missing: ${marker}`);
+assert.ok(sources.includes("provider==='tiingo-24x5'"));assert.ok(sources.includes('/market24x5?symbols='));assert.ok(!sources.includes('us-overnight-stock-api'));assert.ok(!sources.includes('pyth.dourolabs.app'));
+assert.ok(html.includes('美股24×5'));assert.ok(!html.includes('美股夜盘'));assert.ok(app.includes("state.view==='watchlist'||state.view==='overnight'"),'watchlist must use same 24x5 renderer');
 assert.ok(!config.includes('TIINGO_TOKEN'));assert.ok(!config.includes('secret-token'));
 for(const f of scripts)assert.ok(sw.includes(`'./${f}'`),`SW missing ${f}`);
 console.log('GitHub Pages static integration structure passed');

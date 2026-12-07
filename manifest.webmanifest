@@ -1,1 +1,27 @@
-{"name":"全球市场一览 v4.1","short_name":"全球市场","description":"支持六类市场在线证券搜索、可靠关闭对话框和经安全网关验证的美股夜盘行情 PWA","lang":"zh-CN","start_url":"./","scope":"./","display":"standalone","background_color":"#08111f","theme_color":"#08111f","orientation":"any","icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+  "name": "全球市场一览 V4.2",
+  "short_name": "全球市场V4.2",
+  "description": "六市场本地目录、Worker在线证券搜索与安全24×5夜盘行情PWA",
+  "lang": "zh-CN",
+  "start_url": "./index.html?source=pwa-v42",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#08111f",
+  "theme_color": "#08111f",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./global-market-v42"
+}

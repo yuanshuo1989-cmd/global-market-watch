@@ -12,9 +12,16 @@ function etParts(date=new Date()){
 }
 function sessionInfo(date=new Date()){
   const p=etParts(date),m=Number(p.hour)*60+Number(p.minute),w=p.weekday;
-  const overnight=(w==='Sun'&&m>=1200)||(w==='Mon'&&(m<240||m>=1200))||(w==='Tue'&&(m<240||m>=1200))||(w==='Wed'&&(m<240||m>=1200))||(w==='Thu'&&(m<240||m>=1200))||(w==='Fri'&&m<240);
-  const session=overnight?'overnight':m<570?'premarket':m<960?'regular':m<1200?'postmarket':'closed';
-  return {session,easternTime:`${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second} ET`};
+  const weekday=['Mon','Tue','Wed','Thu','Fri'].includes(w);
+  let session='closed';
+  if(w==='Sun'&&m>=1200)session='overnight';
+  else if(weekday&&m<240)session='overnight';
+  else if(weekday&&m>=240&&m<570)session='premarket';
+  else if(weekday&&m>=570&&m<960)session='regular';
+  else if(weekday&&m>=960&&m<1200)session='postmarket';
+  else if(['Mon','Tue','Wed','Thu'].includes(w)&&m>=1200)session='overnight';
+  const labels={overnight:'夜盘',premarket:'盘前',regular:'日盘',postmarket:'盘后',closed:'休市'};
+  return {session,label:labels[session],easternTime:`${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second} ET`};
 }
 const SEARCH_EXCHANGES={
   NASDAQ:['美股市场','USD',''],NYSE:['美股市场','USD',''],AMEX:['美股市场','USD',''],ARCA:['美股市场','USD',''],OTC:['美股市场','USD',''],
@@ -70,10 +77,10 @@ async function searchSymbols(query){
   return {results,providers};
 }
 function parseSymbols(url){return[...new Set((url.searchParams.get('symbols')||'').split(',').map(x=>x.trim().toUpperCase()).filter(x=>/^[A-Z][A-Z0-9.-]{0,10}$/.test(x)))].slice(0,100)}
-async function tiingoOvernight(symbols,env,now=new Date()){
+async function tiingo24x5(symbols,env,now=new Date()){
   if(!env.TIINGO_TOKEN)throw new Error('TIINGO_TOKEN is not configured');
   const current=sessionInfo(now);
-  if(current.session!=='overnight')return {session:current,quotes:[],message:'当前不是美股夜盘时段，未请求夜盘价格'};
+  if(current.session==='closed')return {session:current,quotes:[],message:'当前不在美股24×5交易时段'};
   const url=new URL('https://api.tiingo.com/tiingo/equity/intraday/');url.searchParams.set('tickers',symbols.join(','));
   const r=await fetch(url,{headers:{'Authorization':`Token ${env.TIINGO_TOKEN}`,'Accept':'application/json'}});
   if(!r.ok)throw new Error(`Tiingo 24x5 upstream ${r.status}`);
@@ -83,7 +90,8 @@ async function tiingoOvernight(symbols,env,now=new Date()){
     const ageSeconds=timestamp?Math.max(0,Math.round((nowMs-Date.parse(timestamp))/1000)):null;
     const price=row.tngoLast??row.last??row.mid??null;
     const prevClose=row.prevClose??null;
-    return {symbol:String(row.ticker||'').toUpperCase(),price,prevClose,changePct:price!=null&&prevClose?((price-prevClose)/prevClose*100):null,bid:row.lqBidPrice??row.bidPrice??null,ask:row.lqAskPrice??row.askPrice??null,timestamp,ageSeconds,stale:ageSeconds==null||ageSeconds>900,session:'overnight',provider:'tiingo-24x5'};
+    const change=price!=null&&prevClose!=null?price-prevClose:null;
+    return {symbol:String(row.ticker||'').toUpperCase(),price,prevClose,referenceClose:row.close??prevClose,change,changePct:price!=null&&prevClose?((price-prevClose)/prevClose*100):null,bid:row.lqBidPrice??row.bidPrice??null,ask:row.lqAskPrice??row.askPrice??null,timestamp,ageSeconds,stale:ageSeconds==null||ageSeconds>900,session:current.session,sessionLabel:current.label,provider:'tiingo-24x5'};
   }).filter(q=>q.symbol&&q.price!=null);
   return {session:current,quotes};
 }
@@ -95,8 +103,8 @@ export default {async fetch(request,env){
   try{
     if(url.pathname==='/health'){const body={ok:true,provider:'tiingo-24x5',tokenConfigured:!!env.TIINGO_TOKEN,...sessionInfo()};if(url.searchParams.get('deep')==='1'){try{const probe=await searchSymbols('NVDA');body.searchOk=probe.results.some(x=>x.symbol==='NVDA');body.searchProviders=probe.providers;body.searchSample=probe.results.slice(0,3)}catch(e){body.searchOk=false;body.searchError=e.message}}return reply(body,200,origin,env);}
     if(url.pathname==='/search'){const q=(url.searchParams.get('q')||'').trim();if(q.length<1)return reply({results:[]},200,origin,env);const found=await searchSymbols(q);return reply(found,200,origin,env,{'Cache-Control':'public, max-age=300'})}
-    if(url.pathname==='/overnight'){const symbols=parseSymbols(url);if(!symbols.length)return reply({error:'symbols is required'},400,origin,env);return reply(await tiingoOvernight(symbols,env),200,origin,env)}
+    if(url.pathname==='/market24x5'||url.pathname==='/overnight'){const symbols=parseSymbols(url);if(!symbols.length)return reply({error:'symbols is required'},400,origin,env);return reply(await tiingo24x5(symbols,env),200,origin,env)}
     return reply({error:'Not found'},404,origin,env);
   }catch(e){return reply({error:e.message||'Upstream failure',...sessionInfo()},502,origin,env)}
 }};
-export {cors,etParts,sessionInfo,normalizeSearchQuote,normalizeTradingViewSymbol,standardizeSymbol,searchSymbols,tiingoOvernight};
+export {cors,etParts,sessionInfo,normalizeSearchQuote,normalizeTradingViewSymbol,standardizeSymbol,searchSymbols,tiingo24x5};
