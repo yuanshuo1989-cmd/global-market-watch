@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#08111f" />
+  <meta name="description" content="全球指数、期货、外汇、商品与自选股的一站式 PWA，支持美股 24×5 实时参考价。" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="全球市场" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>全球市场一览 v4.1 · GitHub Pages</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div><h1>全球市场一览 <span class="version-badge">v4.1 Pages</span></h1><p id="clock">正在校准市场时间…</p></div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="searchButton" aria-label="搜索">⌕</button>
+      <button class="icon-btn" id="themeButton" aria-label="切换主题">◐</button>
+      <button class="secondary small refresh-button" id="refreshButton" title="一键刷新当前页面全部行情">↻ 刷新</button>
+      <button class="primary small" id="installButton" hidden>安装应用</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="主视图">
+    <button class="tab active" data-view="overview">市场总览</button>
+    <button class="tab" data-view="watchlist">我的关注 <span id="watchCount" class="count"></span></button>
+    <button class="tab live-tab" data-view="overnight"><i></i>美股夜盘</button>
+  </nav>
+
+  <main>
+    <section class="hero" aria-labelledby="heroTitle">
+      <div>
+        <div class="eyebrow"><span class="pulse"></span><span id="sessionLabel">全球市场</span></div>
+        <h2 id="heroTitle">跨市场，一屏掌握</h2>
+        <p id="heroSubtitle">GitHub Pages 发布前端；智能搜索与真实夜盘通过安全 CORS 网关提供，浏览器不保存行情密钥。</p>
+      </div>
+      <div class="hero-stat">
+        <span>关注资产</span><strong id="assetTotal">—</strong><small id="liveSummary">点击刷新获取最新数据</small>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="筛选与操作">
+      <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="搜索名称或代码" autocomplete="off" /></label>
+      <div class="filter-wrap"><button class="chip active" data-filter="全部">全部</button><button class="chip" data-filter="指数">指数</button><button class="chip" data-filter="股票">股票</button><button class="chip" data-filter="期货">期货</button><button class="chip" data-filter="ETF">ETF</button><button class="chip" data-filter="外汇">外汇</button></div>
+      <button class="secondary" id="refreshButtonMobile">↻ 刷新行情</button>
+      <button class="primary add-watch" id="addWatchButton">＋ 添加自选</button>
+      <button class="secondary" id="manageButton">管理/删除</button>
+    </section>
+
+    <div id="statusBanner" class="banner" hidden></div>
+    <section id="nightPanel" class="night-panel" hidden>
+      <div><span class="eyebrow">US OVERNIGHT</span><h3 id="nightPanelTitle">正在检查夜盘行情…</h3><p id="nightPanelText">夜盘价会与普通收盘价分开标识。</p></div>
+      <button class="primary" id="nightRefreshButton">↻ 刷新夜盘价</button>
+    </section>
+    <section id="marketContent" class="market-content" aria-live="polite"></section>
+  </main>
+
+  <button class="fab" id="fab" aria-label="添加自选">＋ 添加自选</button>
+
+  <dialog id="manageDialog" class="modal">
+    <form class="modal-card" id="assetForm" novalidate>
+      <div class="modal-head"><div><span class="eyebrow">自定义</span><h2>添加关注</h2></div><button class="icon-btn close" id="closeAddDialog" type="button" aria-label="关闭添加自选对话框">×</button></div>
+      <p class="hint">只需输入代码、股票简称或英文 ticker；选择候选后会自动带出名称、市场、类型和标准化代码。</p>
+      <label class="lookup-label">搜索证券
+        <div class="lookup-box"><span>⌕</span><input id="instrumentLookup" type="search" placeholder="例如 NVDA、英伟、688981、台积" autocomplete="off" /></div>
+      </label>
+      <div id="lookupStatus" class="lookup-status">输入任意关键词开始匹配</div>
+      <div id="lookupResults" class="lookup-results" role="listbox" aria-label="证券候选"></div>
+      <div id="selectedInstrument" class="selected-instrument" hidden>
+        <span class="eyebrow">已选择</span><strong id="selectedName"></strong><code id="selectedSymbol"></code><small id="selectedMeta"></small>
+      </div>
+      <input type="hidden" name="name" /><input type="hidden" name="symbol" /><input type="hidden" name="group" /><input type="hidden" name="asset" /><input type="hidden" name="currency" />
+      <div class="modal-actions"><button class="secondary" id="cancelAddDialog" type="button">取消</button><button class="primary" type="submit" id="saveAssetButton" disabled>添加到自选</button></div>
+    </form>
+  </dialog>
+
+
+  <dialog id="detailDialog" class="modal">
+    <div class="modal-card detail-card"><div class="modal-head"><div><span class="eyebrow" id="detailGroup"></span><h2 id="detailName"></h2></div><button class="icon-btn close" id="detailClose" aria-label="关闭">×</button></div><div id="detailBody"></div></div>
+  </dialog>
+
+  <template id="cardTemplate">
+    <article class="quote-card">
+      <button class="remove" aria-label="移除关注">×</button>
+      <div class="quote-head"><div><h3></h3><span class="symbol"></span></div><span class="source-pill"></span></div>
+      <div class="quote-price"></div><div class="quote-change"></div>
+      <svg class="spark" viewBox="0 0 160 44" preserveAspectRatio="none" aria-hidden="true"><polyline points=""></polyline></svg>
+      <div class="quote-foot"><span class="currency"></span><span class="updated"></span></div>
+    </article>
+  </template>
+
+  <script src="config.js"></script><script src="seed.js"></script><script src="search.js"></script><script src="sources.js"></script><script src="app.js"></script>
+</body>
+</html>

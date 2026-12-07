@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),app=fs.readFileSync(path.join(root,'app.js'),'utf8'),sources=fs.readFileSync(path.join(root,'sources.js'),'utf8'),config=fs.readFileSync(path.join(root,'config.js'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(x=>x[1]);assert.deepEqual(scripts,['config.js','seed.js','search.js','sources.js','app.js']);
+for(const id of ['instrumentLookup','lookupResults','selectedInstrument','selectedName','selectedSymbol','selectedMeta','saveAssetButton','nightPanel','nightRefreshButton'])assert.match(html,new RegExp(`id="${id}"`));
+for(const marker of ['InstrumentSearch.localSearch','InstrumentSearch.remoteSearch','selectCandidate','refreshOvernight','validNight'])assert.ok(app.includes(marker),marker);
+assert.ok(sources.includes("provider==='tiingo-24x5'"));assert.ok(sources.includes("q.session==='overnight'"));assert.ok(!sources.includes('us-overnight-stock-api'));assert.ok(!sources.includes('pyth.dourolabs.app'));
+assert.ok(!config.includes('TIINGO_TOKEN'));assert.ok(!config.includes('secret-token'));
+for(const f of scripts)assert.ok(sw.includes(`'./${f}'`),`SW missing ${f}`);
+console.log('GitHub Pages static integration structure passed');
+assert.match(html,/id="closeAddDialog" type="button"/);assert.match(html,/id="cancelAddDialog" type="button"/);assert.ok(!html.includes('<form method="dialog"'));
+for(const marker of ["$('#closeAddDialog').onclick=closeAdd","$('#cancelAddDialog').onclick=closeAdd","addEventListener('cancel'","backdropPointer","e.key==='Escape'","fallback-open"])assert.ok(app.includes(marker),`dialog close path missing: ${marker}`);
+const css=fs.readFileSync(path.join(root,'styles.css'),'utf8');for(const marker of ['-webkit-overflow-scrolling:touch','env(safe-area-inset-top)','touch-action:manipulation'])assert.ok(css.includes(marker),`Safari CSS missing ${marker}`);
+console.log('dialog close and iPhone Safari structure passed');
+assert.ok(app.includes("addEventListener('touchend'"),'iPhone touch-backdrop handler missing');
